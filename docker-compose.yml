@@ -1,0 +1,40 @@
+version: '3.3'
+
+services:
+  # 1. Database: PostgreSQL (Rất nhẹ, dùng bản Alpine)
+  db-postgres:
+    image: postgres:alpine
+    container_name: my_postgres
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password123
+      POSTGRES_DB: mydb
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  # 2. Backend: Python Flask
+  backend-python:
+    build: ./backend
+    container_name: my_python_api
+    ports:
+      - "5001:5000"
+    depends_on:
+      - db-postgres
+
+  # 3. Frontend: Angular
+  # Mẹo: Ta dùng image Node để tạo môi trường, sau đó chạy lệnh cài đặt
+  frontend-angular:
+    image: node:18-alpine
+    container_name: my_angular_app
+    working_dir: /app
+    # Lệnh này giữ container luôn chạy để ta vào gõ lệnh
+    command: sh -c "npm install -g @angular/cli && tail -f /dev/null"
+    ports:
+      - "4200:4200"
+    volumes:
+      - ./frontend:/app
+
+volumes:
+  pgdata:
